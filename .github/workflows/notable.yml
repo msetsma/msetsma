@@ -1,0 +1,55 @@
+name: Notable contributions
+
+on:
+  # Daily refresh at 00:00 UTC
+  schedule: [{ cron: "0 0 * * *" }]
+  # Manual run button in the Actions tab
+  workflow_dispatch:
+  # Re-render when the workflow or the tool changes on main
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/notable.yml
+      - .github/scripts/notable/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notable
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .github/scripts/notable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Test
+        run: uv run --frozen pytest -q
+
+      - name: Render
+        env:
+          # Built-in token: public search only, so private repos never appear.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          uv run --frozen notable
+          --login "${{ github.repository_owner }}"
+          --output "$GITHUB_WORKSPACE/notable-contributions.svg"
+
+      - name: Commit if changed
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notable-contributions.svg
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore: update notable contributions [skip ci]"
+          git push
