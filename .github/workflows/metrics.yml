@@ -16,7 +16,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: msetsma/metrics@master
+      # Official action pinned to the v3.34 commit: immutable code, prebuilt image.
+      # A fork rebuilds the Docker image each run, and that build is broken upstream.
+      - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
         with:
           # Classic PAT with `repo` + `read:user` scopes (private repo data)
           token: ${{ secrets.METRICS_TOKEN }}
