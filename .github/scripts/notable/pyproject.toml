@@ -1,0 +1,19 @@
+[project]
+name = "notable"
+version = "0.1.0"
+description = "Render all-time notable GitHub contributions as an SVG"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.27", "pydantic>=2.7"]
+
+[project.scripts]
+notable = "notable.cli:main"
+
+[dependency-groups]
+dev = ["defusedxml>=0.7", "pytest>=8", "pytest-cov>=5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+addopts = "--cov=notable --cov-report=term-missing --cov-fail-under=80"

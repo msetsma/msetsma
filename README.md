@@ -4,4 +4,4 @@ Senior AI Engineer
 
 <a href="https://github.com/msetsma"><img width="50%" src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=msetsma&theme=github_dark"></a>
 
-<img src="/github-metrics.svg" alt="Notable contributions">
+<img src="/notable-contributions.svg" alt="Notable contributions">
