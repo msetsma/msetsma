@@ -1,0 +1,34 @@
+name: Metrics
+
+on:
+  # Daily refresh at 00:00 UTC
+  schedule: [{ cron: "0 0 * * *" }]
+  # Manual run button in the Actions tab
+  workflow_dispatch:
+  # Re-render when this workflow's config changes on main
+  push:
+    branches: [main]
+    paths: [.github/workflows/metrics.yml]
+
+jobs:
+  github-metrics:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: msetsma/metrics@master
+        with:
+          # Classic PAT with `repo` + `read:user` scopes (private repo data)
+          token: ${{ secrets.METRICS_TOKEN }}
+          user: msetsma
+          filename: github-metrics.svg
+          output_action: commit
+          committer_message: "chore: update metrics [skip ci]"
+          config_timezone: America/New_York
+          template: classic
+          # Base sections off: profile stats come from the summary card in README
+          base: ""
+          plugin_notable: yes
+          plugin_notable_from: all
+          plugin_notable_repositories: yes
+          plugin_notable_types: commit, pull_request, issue
